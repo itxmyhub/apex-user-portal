@@ -46,7 +46,7 @@ apex/
 | Piece | APEX component |
 |---|---|
 | Login | Custom authentication scheme → `app_auth.authenticate`, post-auth `app_auth.post_auth` |
-| Sign-up page (page 2, public) | Form on `APP_REGISTRATION_V`; its INSTEAD OF trigger calls `app_auth.create_user` |
+| Sign-up page (page 2, public) | Form items sourced from `APP_REGISTRATION_V`; the "Create Account" process (PL/SQL) calls `app_auth.register_user` |
 | Manage Users (page 3) | Editable interactive grid on `APP_USERS_ADMIN_V`, protected by the *Administration Rights* scheme (`app_auth.is_admin`) |
 | Friendly errors | Application error handling function `app_error_handler` |
 
