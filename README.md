@@ -8,8 +8,9 @@ An Oracle APEX 26.2 application with its own user accounts:
   (case-insensitive). Duplicates are rejected both by the sign-up logic and by
   unique indexes in the database.
 - **Admin** — the **first account ever created becomes the admin**. Admins get a
-  *Manage Users* page where they can edit usernames/e-mails, make a user Admin or
-  User, deactivate a user, reset a password or delete a user. Normal users never
+  *Manage Users* page where they can **add a new user** (Add User button), edit
+  usernames/e-mails, make a user Admin or User, deactivate a user, reset a
+  password or delete a user. Normal users never
   see that page (APEX authorization scheme).
 - Passwords are stored only as salted, iterated SHA-256 hashes — never in plain text.
 - There must always be at least one active admin (database trigger).
@@ -47,7 +48,7 @@ apex/
 |---|---|
 | Login | Custom authentication scheme → `app_auth.authenticate`, post-auth `app_auth.post_auth` |
 | Sign-up page (page 2, public) | Form items sourced from `APP_REGISTRATION_V`; the "Create Account" process (PL/SQL) calls `app_auth.register_user` |
-| Manage Users (page 3) | Editable interactive grid on `APP_USERS_ADMIN_V`, protected by the *Administration Rights* scheme (`app_auth.is_admin`) |
+| Manage Users (page 3) | Editable interactive grid on `APP_USERS_ADMIN_V` (add / edit / delete; the toolbar's Add Row button is relabelled *Add User*), saved by a PL/SQL process through the view's INSTEAD OF trigger; protected by the *Administration Rights* scheme (`app_auth.is_admin`) |
 | Friendly errors | Application error handling function `app_error_handler` |
 
 Note: `oracleapex.com` workspaces do not grant `DBMS_CRYPTO`, so hashing uses
