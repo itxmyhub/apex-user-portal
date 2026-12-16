@@ -28,6 +28,8 @@ end;
 -- ----------------------------------------------------------------------------
 -- Admin view: the "Manage Users" grid edits this view. Password hashes are
 -- never exposed; typing a value in NEW_PASSWORD resets that user's password.
+-- Inserting a row (grid "Add User") creates an account; NEW_PASSWORD is then
+-- the new user's password and ROLE / IS_ACTIVE default to USER / Y.
 -- ----------------------------------------------------------------------------
 create or replace view app_users_admin_v as
 select user_id,
@@ -41,10 +43,19 @@ select user_id,
   from app_users;
 
 create or replace trigger app_users_admin_v_iou
-instead of update or delete on app_users_admin_v
+instead of insert or update or delete on app_users_admin_v
 for each row
 begin
-  if deleting then
+  if inserting then
+    if :new.new_password is null then
+      raise_application_error(-20011, 'Enter a password for the new user in "Password (new / reset)".');
+    end if;
+    app_auth.create_user(:new.username, :new.email, :new.new_password, :new.new_password);
+    update app_users
+       set role      = nvl(:new.role, 'USER'),
+           is_active = nvl(:new.is_active, 'Y')
+     where upper(username) = upper(trim(:new.username));
+  elsif deleting then
     delete from app_users where user_id = :old.user_id;
   else
     update app_users
