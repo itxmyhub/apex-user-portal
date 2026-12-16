@@ -3,8 +3,10 @@
 -- =============================================================================
 
 -- ----------------------------------------------------------------------------
--- Sign-up view: the "Create Account" form inserts into this view and the
--- INSTEAD OF trigger validates and creates the account via APP_AUTH.
+-- Sign-up view: source of the "Create Account" form's items. The page saves
+-- with a PL/SQL process that calls app_auth.register_user (an insert through
+-- this view from APEX fails with ORA-41900, no INSERT on SYS.DUAL).
+-- The INSTEAD OF trigger remains for inserts made directly in SQL.
 -- ----------------------------------------------------------------------------
 create or replace view app_registration_v as
 select cast(null as number)          as reg_id,
