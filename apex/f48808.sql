@@ -1469,16 +1469,18 @@ wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(24728884443029236510)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
-,p_region_id=>wwv_flow_imp.id(24728877901400236500)
-,p_process_type=>'NATIVE_FORM_DML'
+,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'Create Account'
 ,p_static_id=>'process-form-create-account'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'lock_row', 'N',
-  'prevent_lost_updates', 'N',
-  'return_primary_keys_after_insert', 'N',
-  'target_type', 'REGION_SOURCE')).to_clob
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'app_auth.register_user(',
+'  p_username => :P2_USERNAME,',
+'  p_email    => :P2_EMAIL,',
+'  p_password => :P2_PASSWORD,',
+'  p_confirm  => :P2_CONFIRM_PASSWORD);'))
+,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when_button_id=>wwv_flow_imp.id(24728883675678236509)
 ,p_process_success_message=>'Account created. You can now sign in.'
 ,p_internal_uid=>24728884443029236510
 );
