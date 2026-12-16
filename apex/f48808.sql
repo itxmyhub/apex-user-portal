@@ -1281,7 +1281,7 @@ wwv_flow_imp_page.create_page(
 ,p_page_template_options=>'#DEFAULT#'
 ,p_page_is_public_y_n=>'Y'
 ,p_protection_level=>'C'
-,p_page_component_map=>'02'
+,p_page_component_map=>'16'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(24728877901400236500)
@@ -1498,7 +1498,8 @@ wwv_flow_imp_page.create_page(
 ,p_page_template_options=>'#DEFAULT#'
 ,p_required_role=>wwv_flow_imp.id(24728864337700236169)
 ,p_protection_level=>'C'
-,p_help_text=>'<p>Admins can change a user''s username, e-mail, role (Admin/User) and status (active or not), reset a password by typing it into <strong>Set New Password</strong>, or delete a user. Click <strong>Save</strong> to apply.</p>'
+,p_help_text=>'<p>Admins can change a user''s username, e-mail, role (Admin/User) and status (active or not), reset a password by typing it into <strong>Set New Password</strong>, or delete a user. Click <strong>Add User</strong> to create an account (fill in userna'
+||'me, e-mail, role, active and a password in <strong>Password (new / reset)</strong>). Click <strong>Save</strong> to apply.</p>'
 ,p_page_component_map=>'21'
 );
 wwv_flow_imp_page.create_page_plug(
@@ -1662,6 +1663,8 @@ wwv_flow_imp_page.create_region_column(
 ,p_enable_control_break=>true
 ,p_enable_hide=>true
 ,p_is_primary_key=>false
+,p_default_type=>'STATIC'
+,p_default_expression=>'Y'
 ,p_duplicate_value=>true
 ,p_include_in_export=>true
 );
@@ -1701,7 +1704,7 @@ wwv_flow_imp_page.create_region_column(
 ,p_session_state_data_type=>'VARCHAR2'
 ,p_is_query_only=>false
 ,p_item_type=>'NATIVE_TEXT_FIELD'
-,p_heading=>'Set New Password'
+,p_heading=>'Password (new / reset)'
 ,p_heading_alignment=>'LEFT'
 ,p_display_sequence=>110
 ,p_value_alignment=>'LEFT'
@@ -1743,6 +1746,8 @@ wwv_flow_imp_page.create_region_column(
 ,p_enable_control_break=>true
 ,p_enable_hide=>true
 ,p_is_primary_key=>false
+,p_default_type=>'STATIC'
+,p_default_expression=>'USER'
 ,p_duplicate_value=>true
 ,p_include_in_export=>true
 );
@@ -1796,7 +1801,7 @@ wwv_flow_imp_page.create_interactive_grid(
  p_id=>wwv_flow_imp.id(24728889574711236845)
 ,p_internal_uid=>24728889574711236845
 ,p_is_editable=>true
-,p_edit_operations=>'u:d'
+,p_edit_operations=>'i:u:d'
 ,p_lost_update_check_type=>'VALUES'
 ,p_add_row_if_empty=>false
 ,p_lazy_loading=>false
@@ -1816,6 +1821,19 @@ wwv_flow_imp_page.create_interactive_grid(
 ,p_fixed_header=>'PAGE'
 ,p_show_icon_view=>false
 ,p_show_detail_view=>false
+,p_javascript_code=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'function(config) {',
+'  var toolbarData = $.apex.interactiveGrid.copyDefaultToolbar(),',
+'      addBtn = toolbarData.toolbarFind("selection-add-row");',
+'  if (addBtn) {',
+'    addBtn.label = "Add User";',
+'    addBtn.icon = "icon-ig-add-row";',
+'    addBtn.iconBeforeLabel = true;',
+'    addBtn.hot = true;',
+'  }',
+'  config.toolbarData = toolbarData;',
+'  return config;',
+'}'))
 );
 wwv_flow_imp_page.create_ig_report(
  p_id=>wwv_flow_imp.id(24728890361446236850)
@@ -1912,15 +1930,31 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_region_id=>wwv_flow_imp.id(24728889489221236825)
-,p_process_type=>'NATIVE_IG_DML'
+,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'Manage Users - Save Interactive Grid Data'
 ,p_static_id=>'manage-users-save-interactive-grid-data'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'lock_row', 'N',
-  'prevent_lost_updates', 'Y',
-  'return_primary_keys_after_insert', 'N',
-  'target_type', 'REGION_SOURCE')).to_clob
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_id app_users.user_id%type;',
+'begin',
+'  case :APEX$ROW_STATUS',
+'    when ''C'' then',
+'      insert into app_users_admin_v (username, email, role, is_active, new_password)',
+'      values (:USERNAME, :EMAIL, :ROLE, :IS_ACTIVE, :NEW_PASSWORD);',
+'      select user_id into l_id from app_users where upper(username) = upper(trim(:USERNAME));',
+'      :USER_ID := l_id;',
+'    when ''U'' then',
+'      update app_users_admin_v',
+'         set username = :USERNAME, email = :EMAIL, role = :ROLE,',
+'             is_active = :IS_ACTIVE, new_password = :NEW_PASSWORD',
+'       where user_id = :USER_ID;',
+'    when ''D'' then',
+'      delete from app_users_admin_v where user_id = :USER_ID;',
+'  end case;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_success_message=>'Changes saved.'
 ,p_internal_uid=>24728901334959236874
 );
 end;
